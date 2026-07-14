@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Escolar — Sistema de Controle</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav>
+    <div class="nav-content">
+        <a class="nav-brand" href="#">
+            <span class="brand-icon">📚</span>
+            <div>
+                <div class="brand-title">Biblioteca Escolar</div>
+                <div class="brand-sub">Sistema de Controle</div>
+            </div>
+        </a>
+        <div class="nav-links">
+            <button data-tela="tela-dashboard" onclick="mostrarTela('tela-dashboard')">🏠 Início</button>
+            <button data-tela="tela-livros" onclick="mostrarTela('tela-livros')">📖 Livros</button>
+            <button data-tela="tela-categorias" onclick="mostrarTela('tela-categorias')">📂 Categorias</button>
+        </div>
+    </div>
+</nav>
+
+<main>
+
+    <!-- ===== TELA: DASHBOARD ===== -->
+    <section id="tela-dashboard" class="tela">
+
+        <div class="page-header">
+            <h2>Painel de Controle</h2>
+            <p>Visão geral do acervo da biblioteca.</p>
+        </div>
+
+        <!-- STATS CARDS -->
+        <div class="stats-grid">
+            <div class="stat-card stat-blue">
+                <div class="stat-icon">📚</div>
+                <div class="stat-info">
+                    <div class="stat-valor" id="stat-livros">—</div>
+                    <div class="stat-label">Livros no Acervo</div>
+                </div>
+            </div>
+            <div class="stat-card stat-green">
+                <div class="stat-icon">📂</div>
+                <div class="stat-info">
+                    <div class="stat-valor" id="stat-categorias">—</div>
+                    <div class="stat-label">Categorias</div>
+                </div>
+            </div>
+            <div class="stat-card stat-purple">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-info">
+                    <div class="stat-valor" id="stat-maior-cat" style="font-size:1.1rem;">—</div>
+                    <div class="stat-label">Categoria com Mais Livros</div>
+                </div>
+            </div>
+            <div class="stat-card stat-orange">
+                <div class="stat-icon">📅</div>
+                <div class="stat-info">
+                    <div class="stat-valor" id="stat-ano-medio">—</div>
+                    <div class="stat-label">Ano Médio de Publicação</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AÇÕES RÁPIDAS -->
+        <div class="acoes-rapidas">
+            <h3>Acesso Rápido</h3>
+            <div class="acoes-grid">
+                <button class="acao-card" onclick="mostrarTela('tela-livros')">
+                    <span class="acao-icon">➕</span>
+                    <span class="acao-texto">Cadastrar Livro</span>
+                </button>
+                <button class="acao-card" onclick="mostrarTela('tela-categorias')">
+                    <span class="acao-icon">🗂️</span>
+                    <span class="acao-texto">Gerenciar Categorias</span>
+                </button>
+                <button class="acao-card" onclick="mostrarTela('tela-livros'); setTimeout(()=>document.getElementById('busca-livro').focus(),300)">
+                    <span class="acao-icon">🔍</span>
+                    <span class="acao-texto">Buscar Livro</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- TABELA RESUMO -->
+        <div class="tabela-container">
+            <div class="tabela-header">
+                <h3>📋 Resumo por Categoria</h3>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Categoria</th>
+                        <th>Descrição</th>
+                        <th style="text-align:center">Qtd. Livros</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela-resumo-body">
+                    <tr><td colspan="3"><div class="estado-vazio"><div class="icon">⏳</div><p>Carregando...</p></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+    <!-- ===== TELA: LIVROS ===== -->
+    <section id="tela-livros" class="tela">
+        <div class="page-header">
+            <h2>Gerenciamento de Livros</h2>
+            <p>Cadastre e gerencie o acervo de livros da biblioteca.</p>
+        </div>
+
+        <div class="layout-grid">
+            <!-- FORMULÁRIO -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>➕ Cadastrar Novo Livro</h3>
+                </div>
+                <div class="card-body">
+                    <form id="form-livro" onsubmit="cadastrarLivro(event)" novalidate>
+                        <div class="form-group">
+                            <label for="livro-titulo">Título *</label>
+                            <input type="text" id="livro-titulo" placeholder="Ex: Dom Casmurro" maxlength="200" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="livro-autor">Autor *</label>
+                            <input type="text" id="livro-autor" placeholder="Ex: Machado de Assis" maxlength="150" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="livro-ano">Ano de Publicação</label>
+                            <input type="number" id="livro-ano" placeholder="Ex: 1899" min="1000" max="2099">
+                        </div>
+                        <div class="form-group">
+                            <label for="livro-categoria">Categoria *</label>
+                            <select id="livro-categoria" class="select-categoria">
+                                <option value="">-- Selecione a categoria --</option>
+                            </select>
+                        </div>
+                        <div id="msg-livro" class="mensagem"></div>
+                        <button type="submit" id="btn-cadastrar-livro" class="btn btn-primary">
+                            ✅ Cadastrar Livro
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- INFO -->
+            <div class="card card-dica">
+                <div class="card-header">
+                    <h3>💡 Dicas</h3>
+                </div>
+                <div class="card-body">
+                    <div class="dica-item">
+                        <span class="dica-num">1</span>
+                        <span>Título e autor são <strong>obrigatórios</strong>.</span>
+                    </div>
+                    <div class="dica-item">
+                        <span class="dica-num">2</span>
+                        <span>O ano de publicação é opcional.</span>
+                    </div>
+                    <div class="dica-item">
+                        <span class="dica-num">3</span>
+                        <span>Selecione uma <strong>categoria</strong> já cadastrada.</span>
+                    </div>
+                    <div class="dica-item">
+                        <span class="dica-num">4</span>
+                        <span>Use <strong>Editar</strong> ou <strong>Excluir</strong> na tabela abaixo.</span>
+                    </div>
+                    <div class="dica-aviso">
+                        📂 Crie categorias primeiro na aba <strong>Categorias</strong> se a lista estiver vazia.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- BARRA DE BUSCA E FILTRO -->
+        <div class="barra-filtros">
+            <div class="busca-wrapper">
+                <span class="busca-icon">🔍</span>
+                <input
+                    type="text"
+                    id="busca-livro"
+                    placeholder="Buscar por título ou autor..."
+                    oninput="filtrarLivros()"
+                    autocomplete="off"
+                >
+                <button class="busca-limpar" id="btn-limpar-busca" onclick="limparBusca()" title="Limpar busca">✕</button>
+            </div>
+            <select id="filtro-categoria" onchange="filtrarLivros()" class="filtro-select">
+                <option value="">Todas as categorias</option>
+            </select>
+        </div>
+
+        <!-- TABELA DE LIVROS -->
+        <div class="tabela-container">
+            <div class="tabela-header">
+                <h3>📋 Acervo Cadastrado</h3>
+                <span class="total-badge" id="total-livros">0 registro(s)</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Título</th>
+                        <th>Autor</th>
+                        <th>Ano</th>
+                        <th>Categoria</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela-livros-body">
+                    <tr><td colspan="6"><div class="estado-vazio"><div class="icon">⏳</div><p>Carregando...</p></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ===== TELA: CATEGORIAS ===== -->
+    <section id="tela-categorias" class="tela">
+        <div class="page-header">
+            <h2>Gerenciamento de Categorias</h2>
+            <p>Cadastre e organize as categorias literárias da biblioteca.</p>
+        </div>
+
+        <div class="layout-grid">
+            <!-- FORMULÁRIO -->
+            <div class="card">
+                <div class="card-header">
+                    <h3>➕ Nova Categoria</h3>
+                </div>
+                <div class="card-body">
+                    <form id="form-categoria" onsubmit="cadastrarCategoria(event)" novalidate>
+                        <div class="form-group">
+                            <label for="cat-nome">Nome da Categoria *</label>
+                            <input type="text" id="cat-nome" placeholder="Ex: Romance, Ficção Científica..." maxlength="100" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="cat-desc">Descrição</label>
+                            <textarea id="cat-desc" placeholder="Breve descrição sobre esta categoria literária..." maxlength="500"></textarea>
+                        </div>
+                        <div id="msg-categoria" class="mensagem"></div>
+                        <button type="submit" id="btn-cadastrar-cat" class="btn btn-primary">
+                            ✅ Cadastrar Categoria
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- INFO -->
+            <div class="card card-dica">
+                <div class="card-header">
+                    <h3>💡 Dicas</h3>
+                </div>
+                <div class="card-body">
+                    <div class="dica-item">
+                        <span class="dica-num">1</span>
+                        <span>O nome da categoria é <strong>obrigatório</strong>.</span>
+                    </div>
+                    <div class="dica-item">
+                        <span class="dica-num">2</span>
+                        <span>A descrição é opcional, mas recomendada.</span>
+                    </div>
+                    <div class="dica-item">
+                        <span class="dica-num">3</span>
+                        <span>Só é possível excluir categorias <strong>sem livros</strong> vinculados.</span>
+                    </div>
+                    <div class="dica-aviso">
+                        💡 Exemplos: Romance, Ficção Científica, História, Poesia, Biografia...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABELA DE CATEGORIAS -->
+        <div class="tabela-container">
+            <div class="tabela-header">
+                <h3>📋 Categorias Cadastradas</h3>
+                <span class="total-badge" id="total-categorias">0 registro(s)</span>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Nome da Categoria</th>
+                        <th>Descrição</th>
+                        <th style="text-align:center">Livros</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabela-categorias-body">
+                    <tr><td colspan="5"><div class="estado-vazio"><div class="icon">⏳</div><p>Carregando...</p></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<!-- ===== MODAL: EDITAR CATEGORIA ===== -->
+<div id="modal-edit-categoria" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>✏️ Editar Categoria</h3>
+            <button class="modal-close" onclick="fecharModalCategoria()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="edit-cat-id">
+            <div class="form-group">
+                <label for="edit-cat-nome">Nome da Categoria *</label>
+                <input type="text" id="edit-cat-nome" maxlength="100">
+            </div>
+            <div class="form-group">
+                <label for="edit-cat-desc">Descrição</label>
+                <textarea id="edit-cat-desc" maxlength="500"></textarea>
+            </div>
+            <div id="msg-edit-cat" class="mensagem"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="fecharModalCategoria()">Cancelar</button>
+            <button class="btn btn-primary" style="width:auto;" onclick="salvarEdicaoCategoria()">💾 Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MODAL: EDITAR LIVRO ===== -->
+<div id="modal-edit-livro" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>✏️ Editar Livro</h3>
+            <button class="modal-close" onclick="fecharModalLivro()">×</button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="edit-livro-id">
+            <div class="form-group">
+                <label for="edit-livro-titulo">Título *</label>
+                <input type="text" id="edit-livro-titulo" maxlength="200">
+            </div>
+            <div class="form-group">
+                <label for="edit-livro-autor">Autor *</label>
+                <input type="text" id="edit-livro-autor" maxlength="150">
+            </div>
+            <div class="form-group">
+                <label for="edit-livro-ano">Ano de Publicação</label>
+                <input type="number" id="edit-livro-ano" min="1000" max="2099">
+            </div>
+            <div class="form-group">
+                <label for="edit-livro-categoria">Categoria *</label>
+                <select id="edit-livro-categoria"></select>
+            </div>
+            <div id="msg-edit-livro" class="mensagem"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="fecharModalLivro()">Cancelar</button>
+            <button class="btn btn-primary" style="width:auto;" onclick="salvarEdicaoLivro()">💾 Salvar</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
